@@ -1,0 +1,119 @@
+Hello.idl
+
+module HelloApp {
+    interface Hello {
+        string sayHello();
+    };
+};
+
+
+
+Check versions : 
+java -version
+javac -version
+which idlj
+which orbd
+
+
+In terminal, inside ur project directory : 
+to compile Hello.idl : idlj -fall Hello.idl 
+
+
+
+
+Server.java
+
+import HelloApp.*;
+import org.omg.CORBA.*;
+import org.omg.CosNaming.*;
+import org.omg.PortableServer.*;
+
+class HelloImpl extends HelloPOA {
+
+    public String sayHello() {
+        return "Hello from CORBA Server!";
+    }
+}
+
+public class Server {
+
+    public static void main(String[] args) throws Exception {
+
+        ORB orb = ORB.init(args, null);
+
+        POA rootpoa = POAHelper.narrow(
+            orb.resolve_initial_references("RootPOA")
+        );
+
+        rootpoa.the_POAManager().activate();
+
+        HelloImpl obj = new HelloImpl();
+
+        Hello ref = HelloHelper.narrow(
+            rootpoa.servant_to_reference(obj)
+        );
+
+        NamingContextExt nc = NamingContextExtHelper.narrow(
+            orb.resolve_initial_references("NameService")
+        );
+
+        nc.rebind(nc.to_name("Hello"), ref);
+
+        System.out.println("CORBA Server is running...");
+
+        orb.run();
+    }
+}
+
+
+
+
+
+
+Client.java
+
+import HelloApp.*;
+import org.omg.CORBA.*;
+import org.omg.CosNaming.*;
+
+public class Client {
+
+    public static void main(String[] args) throws Exception {
+
+        ORB orb = ORB.init(args, null);
+
+        NamingContextExt nc = NamingContextExtHelper.narrow(
+            orb.resolve_initial_references("NameService")
+        );
+
+        Hello obj = HelloHelper.narrow(
+            nc.resolve_str("Hello")
+        );
+
+        System.out.println(obj.sayHello());
+    }
+}
+
+
+Compile JAVA AND CLINET : javac HelloApp/*.java Server.java Client.java  
+
+
+Now OPEN 3 TERMINALS : 
+
+1. Configure JDK 8 if needed : 
+export JAVA_HOME="/Library/Java/JavaVirtualMachines/temurin-8.jdk/Contents/Home"
+export PATH="$JAVA_HOME/bin:$PATH"
+cd ~/Desktop/CORBA
+
+2. Terminal 1 : Start the CORBA Naming service 
+orbd -ORBInitialPort 1050 -ORBInitialHost localhost
+
+3. Terminal 2 : Start the Server : 
+java Server -ORBInitialPort 1050 -ORBInitialHost localhost 
+
+4. Terminal 3 : Run the clinet : 
+java Client -ORBInitialPort 1050 -ORBInitialHost localhost  
+
+
+
+
