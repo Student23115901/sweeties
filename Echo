@@ -1,0 +1,64 @@
+server.java 
+
+import java.net.* ; 
+import java.io.* ; 
+
+public class EchoServer{
+    public static void main(String[] args) throws Exception{
+        ServerSocket server = new ServerSocket(6300);
+
+        System.out.println("server started...");
+
+        while(true){
+            Socket socket = server.accept();
+
+            System.out.println("Client connected"); 
+
+            Thread t1 = new Thread( ()->{
+                try{
+                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream())); 
+
+                PrintWriter out = new PrintWriter(socket.getOutputStream(), true); 
+                String msg ; 
+                while( ( (msg = in.readLine()) != null)){
+                    out.println("server echoed : " + msg) ; 
+                }
+                }
+                catch(Exception e){
+                    e.printStackTrace(); 
+                }
+            });
+
+            t1.start(); 
+
+        }
+    }
+} 
+
+
+client.java : 
+
+import java.net.*;
+import java.io.* ; 
+import java.util.* ; 
+
+public class EchoClient {
+    public static void main(String[] args) throws Exception{
+        Socket socket = new Socket("localhost", 6300); 
+
+        BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream())); 
+
+        PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+
+        System.out.println("Client connected to server !");
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("ENTER MESSAGE " ); 
+        String msg = sc.nextLine(); 
+
+        out.println(msg);
+        System.out.println("ECHO : " + in.readLine()); 
+        socket.close(); 
+    }
+}
