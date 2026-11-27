@@ -1,0 +1,75 @@
+create MyRemote.java
+
+
+import java.rmi.*; 
+
+public interface MyRemote extends Remote {
+    int add(int a, int b ) throws RemoteException ; 
+}
+
+
+create MyRemoteImpl.java
+
+import java.rmi.* ; 
+import java.rmi.server.* ; 
+
+public class MyRemoteImpl extends UnicastRemoteObject implements MyRemote{
+    public MyRemoteImpl() throws RemoteException{
+        super(); 
+    }
+
+    public int add(int a, int b) throws RemoteException { 
+        System.out.println("remote method adD() invoked");
+        return a+b ; 
+    }
+}
+
+
+create RMIServer.java
+
+import java.rmi.*;
+import java.rmi.registry.* ; 
+
+public class RMIServer {
+    public static void main(String[] args) {
+        try{
+            MyRemoteImpl obj = new MyRemoteImpl(); //MyRemoteImpl has defined the interface metho
+            Registry registry = LocateRegistry.createRegistry(1099); //this starts RMI Registry on port no 1099
+            //registry acts as a naming service through which client can discover remote object
+
+            registry.rebind("MyRemote", obj);
+            System.out.println("RMI Server is running...");
+
+
+        } catch(Exception e){
+            e.printStackTrace(); 
+        }
+    }
+}
+
+
+create RMIClient.java
+
+import java.rmi.* ; 
+import java.rmi.registry.* ; 
+
+public class RMIClient{
+    public static void main(String[] args){
+        try{
+            Registry registry = LocateRegistry.getRegistry("localhost", 1099);
+
+            MyRemote stub = (MyRemote) registry.lookup("MyRemote"); 
+
+            int result = stub.add(10,20);
+
+            System.out.println("result : " + result);
+        }
+        catch(Exception e){
+            e.printStackTrace(); 
+        }
+    }
+}
+
+//compile all javac *.java
+//run server on one terminal and client on other 
+
