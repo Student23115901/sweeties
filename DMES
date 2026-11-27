@@ -1,0 +1,75 @@
+class Coordinator {
+    private boolean isResourceFree = true; 
+
+    public synchronized boolean RequestCS(int processID){
+        if(isResourceFree){
+            isResourceFree = false ;
+            System.out.println("Coordinator granting access to process : " + processID); 
+            return true ; 
+        }
+        else{
+            System.out.println(" process must wait "); 
+            return false ; 
+        }
+    }
+
+    public synchronized void releaseCS(int processID){
+        isResourceFree = true ; 
+        System.out.println("process : " + processID + " left CS..");
+    }
+}
+
+class ProcessNode extends Thread{
+    private int processID ; 
+    private Coordinator obj ; 
+    
+    public ProcessNode(int processID, Coordinator obj){
+        this.processID = processID ; 
+        this.obj = obj ; 
+    }
+
+    @Override 
+    public void run(){
+        try{
+            boolean granted = false ; 
+
+            while(!granted){
+                synchronized(obj){
+                    granted = obj.RequestCS(processID);
+                }
+
+                if(!granted){
+                    Thread.sleep(1010); 
+                }
+            }
+        
+
+        System.out.println(processID + " Thread is inside CS...");
+        Thread.sleep(1000);
+        System.out.println(processID + " is leaving cs..."); 
+
+        obj.releaseCS(processID);
+        }
+        catch(Exception e){
+        System.out.println("interruption"); 
+    }
+    }
+    
+}
+
+
+public class DMES {
+    public static void main(String[] args){
+        Coordinator obj = new Coordinator();
+
+        int totalProcess = 5 ; 
+
+        ProcessNode[] processes = new ProcessNode[totalProcess]; 
+
+
+        for(int i=0 ; i < totalProcess ; i++){
+            processes[i] = new ProcessNode(i+1, obj);
+            processes[i].start();
+        }
+    }
+}
