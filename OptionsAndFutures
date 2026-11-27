@@ -1,0 +1,39 @@
+@server 
+
+import java.net.*;
+import java.io.*;
+import java.util.*;
+
+public class DayServer {
+    public static void main(String[] args) throws Exception{
+        ServerSocket my = new ServerSocket(6300);
+        System.out.println("server started...");
+
+        
+
+
+        while(true){
+            Socket server = my.accept();
+server.setKeepAlive(true);
+        server.setSoLinger(true,10);
+        server.setSendBufferSize(8192);
+        server.setReceiveBufferSize(8192);
+        server.setTcpNoDelay(true); 
+
+        System.out.println("SO_KEEPALIVE " + server.getKeepAlive() ); 
+        System.out.println("SO_LINGER : " + server.getSoLinger());
+        System.out.println("So_SNDBUF " + server.getSendBufferSize());
+        System.out.println("So_Recieve " + server.getReceiveBufferSize());
+        System.out.println("So_TCP : " + server.getTcpNoDelay()); 
+            BufferedReader in = new BufferedReader(new InputStreamReader(server.getInputStream()));
+
+            PrintWriter out = new PrintWriter(server.getOutputStream(), true);
+
+            out.println(new Date()); 
+        }
+
+        
+    }
+}
+
+@client : it's all basics 
